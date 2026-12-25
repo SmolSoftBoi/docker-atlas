@@ -1,0 +1,46 @@
+name: kuramafetch
+
+services:
+  kuramafetch:
+    image: "${KURAMA_IMAGE:-ghcr.io/smolsoftboi/kuramafetch@sha256:5e9a78bf16ae504cef815b5befa2e514ec2658682fbce032b9be830927b6bd77}"
+    restart: unless-stopped
+    init: true
+    environment:
+      TZ: "${TZ:-Europe/London}"
+      KURAMA_BIND: "0.0.0.0"
+      KURAMA_PORT: "8080"
+      KURAMA_DB: /data/kuramafetch.db
+      KURAMA_BASE_URL: "${KURAMA_BASE_URL:-http://localhost:8080}"
+      KURAMA_ADMIN_PASSWORD: "${KURAMA_ADMIN_PASSWORD:-}"
+      KURAMA_API_KEY: "${KURAMA_API_KEY:-}"
+      KURAMA_DEMO: "${KURAMA_DEMO:-1}"
+      NNTP_HOST: "${NNTP_HOST:-}"
+      NNTP_PORT: "${NNTP_PORT:-563}"
+      NNTP_TLS: "${NNTP_TLS:-1}"
+      NNTP_USERNAME: "${NNTP_USERNAME:-}"
+      NNTP_PASSWORD: "${NNTP_PASSWORD:-}"
+      KURAMA_PROVIDERS_JSON: "${KURAMA_PROVIDERS_JSON:-}"
+      KURAMA_GROUPS: "${KURAMA_GROUPS:-}"
+      KURAMA_BATCH: "${KURAMA_BATCH:-25}"
+      KURAMA_SCAN_INTERVAL: "${KURAMA_SCAN_INTERVAL:-0}"
+      KURAMA_BACKFILL_INTERVAL: "${KURAMA_BACKFILL_INTERVAL:-0}"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${KURAMA_HOST_PORT:-8080}:8080"
+    volumes:
+      - index-data:/data
+    networks:
+      - app
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+
+volumes:
+  index-data:
+
+networks:
+  app:
+    driver: bridge
