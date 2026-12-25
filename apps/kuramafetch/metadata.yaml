@@ -1,0 +1,77 @@
+id: kuramafetch
+name: KuramaFetch
+category: media
+description: Private self-hosted Usenet header indexer and Newznab API.
+homepage: https://github.com/SmolSoftBoi/KuramaFetch
+repository: https://github.com/SmolSoftBoi/KuramaFetch
+
+maintainers:
+  - name: SmolSoftBoi
+    github: SmolSoftBoi
+
+images:
+  - name: smolsoftboi/kuramafetch
+    registry: ghcr.io
+    recommended_tag: 0.2.0-rc1
+
+platforms:
+  - amd64
+  - arm64
+
+requirements:
+  ports:
+    - host: 8080
+      container: 8080
+      protocol: tcp
+  volumes:
+    - name: index-data
+      purpose: Project-scoped SQLite index, schema and scan cursors.
+  networks:
+    - app
+
+configuration:
+  env_file: .env.example
+  required_variables:
+    - KURAMA_ADMIN_PASSWORD
+    - KURAMA_API_KEY
+  optional_variables:
+    - KURAMA_IMAGE
+    - BIND_ADDRESS
+    - KURAMA_HOST_PORT
+    - KURAMA_BASE_URL
+    - TZ
+    - KURAMA_DEMO
+    - NNTP_HOST
+    - NNTP_PORT
+    - NNTP_TLS
+    - NNTP_USERNAME
+    - NNTP_PASSWORD
+    - KURAMA_PROVIDERS_JSON
+    - KURAMA_GROUPS
+    - KURAMA_BATCH
+    - KURAMA_SCAN_INTERVAL
+    - KURAMA_BACKFILL_INTERVAL
+
+security:
+  internet_exposure: reverse-proxy-only
+  privileged: false
+  requires_docker_socket: false
+  requires_host_network: false
+  notes: >-
+    Private GHCR package requires authorised registry access. Runs as non-root
+    UID/GID 10001 with dropped capabilities and a read-only root filesystem.
+    Loopback HTTP only by default; use a trusted HTTPS proxy for remote access.
+    Store local environment secrets and backups privately. Verified TLS is
+    required for provider authentication. Live acceptance is pending.
+
+backup:
+  stateful: true
+  paths:
+    - index-data
+  restore_notes: >-
+    Stop the service, back up the complete named volume and private deployment
+    settings, record the exact image digest, and restore into a new empty
+    volume/project with matching image and ownership before starting.
+
+status: draft
+last_reviewed: null
