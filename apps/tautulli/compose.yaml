@@ -1,0 +1,24 @@
+name: tautulli
+
+services:
+  tautulli:
+    image: "${TAUTULLI_IMAGE:-ghcr.io/tautulli/tautulli:latest}"
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/London}"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${TAUTULLI_PORT:-8181}:8181"
+    volumes:
+      - type: bind
+        source: "${DATA_ROOT:-./data}"
+        target: /config
+        bind:
+          create_host_path: false
+    networks:
+      - app
+
+networks:
+  app:
+    driver: bridge
