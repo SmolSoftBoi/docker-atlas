@@ -1,0 +1,66 @@
+id: tautulli
+name: Tautulli
+category: media
+description: Self-hosted monitoring, analytics and notifications for Plex Media Server.
+homepage: https://tautulli.com/
+repository: https://github.com/Tautulli/Tautulli
+
+maintainers:
+  - name: SmolSoftBoi
+    github: SmolSoftBoi
+
+images:
+  - name: tautulli/tautulli
+    registry: ghcr.io
+    recommended_tag: latest
+
+platforms:
+  - amd64
+  - arm64
+
+requirements:
+  ports:
+    - host: 8181
+      container: 8181
+      protocol: tcp
+  volumes:
+    - name: ${DATA_ROOT:-./data}
+      purpose: Dedicated local directory for configuration, database and application state.
+  networks:
+    - app
+
+configuration:
+  env_file: .env.example
+  required_variables: []
+  optional_variables:
+    - BIND_ADDRESS
+    - TAUTULLI_PORT
+    - DATA_ROOT
+    - PUID
+    - PGID
+    - TZ
+    - TAUTULLI_IMAGE
+
+security:
+  internet_exposure: reverse-proxy-only
+  privileged: false
+  requires_docker_socket: false
+  requires_host_network: false
+  notes: >-
+    The UI binds to loopback by default. Use administrator authentication and a trusted HTTPS proxy
+    for remote access. Plex and notification credentials belong in the application state, not Compose
+    or Git. The upstream image manages its startup and service user using PUID and PGID;
+    further privilege restrictions require compatibility testing. No additional device or socket access
+    is requested. The latest tag moves and independent runtime validation remains pending.
+
+backup:
+  stateful: true
+  paths:
+    - ${DATA_ROOT:-./data}
+  restore_notes: >-
+    Stop the service after arranging an approved backup window; preserve the complete config directory,
+    file ownership and modes, and record the deployed image digest. Restore to a separate directory and
+    verify integrity, login, Plex connectivity, history and notification settings before replacing live state.
+
+status: draft
+last_reviewed: null
